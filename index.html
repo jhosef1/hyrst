@@ -728,14 +728,20 @@
         if (!video || !panel) return;
         videos.push(video);
         var show = function () { panel.hidden = false; };
+        var hide = function () { panel.hidden = true; };
         video.addEventListener('error', show, true);
         var source = video.querySelector('source');
         if (source) source.addEventListener('error', show);
-        // A file that never loads leaves readyState at 0 after metadata preload.
+        // Any sign of real bytes clears the panel. The earlier version only ran
+        // one readyState check 1.2s after load, so a 1.8MB file still fetching on
+        // a slow phone showed "Preview not uploaded" over a video that then
+        // played fine. The panel now means "this file is missing", not "slow".
+        var signs = ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'progress'];
+        for (var s = 0; s < signs.length; s++) video.addEventListener(signs[s], hide);
         window.addEventListener('load', function () {
           setTimeout(function () {
-            if (video.readyState === 0) show();
-          }, 1200);
+            if (video.readyState === 0 && !video.error) show();
+          }, 5000);
         });
       })(slots[i]);
     }
