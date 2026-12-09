@@ -9,14 +9,16 @@
 
   WHAT TO REPLACE
 
-  There is exactly one placeholder left on this page. Search for "FILL".
+  Nothing. There is no FILL left on this page and no dead link. Search for
+  "FILL" and you will hit only this comment.
 
-  1. WHATSAPP (the only FILL)
-     The contact card is a <div>, not a link, so it cannot send anyone to a
-     dead number. When the number is live, replace that whole <div> with an
-     <a class="contact-card" href="https://wa.me/DIGITS" rel="noopener">
-     using digits only in the link (212XXXXXXXX, no plus, no spaces), put the
-     readable number in .contact-val, and delete the badge-ph span.
+  WHATSAPP (optional, not a placeholder)
+  The second contact card is a plain <div> reading "Within one working day".
+  It is a real statement, not filler, and it is not a link. When a number
+  exists, swap that whole <div> for:
+      <a class="contact-card" href="https://wa.me/DIGITS" rel="noopener">
+  with digits only in the link (212XXXXXXXX, no plus, no spaces), the readable
+  number in .contact-val, and the contact-card--pending class dropped.
 
   The email address is real and already wired: yousselfelhizbusiness@gmail.com
   Do not swap it for a domain address that does not exist yet. A dead address
@@ -635,17 +637,15 @@
           <p class="contact-note">Best for briefs, files and anything with a deadline attached.</p>
         </a>
 
-        <!-- FILL: WhatsApp number. Replace this whole <div> with:
+        <!-- OPTIONAL: WhatsApp card. Nothing here is a placeholder and nothing
+             is dead. When a number exists, swap this whole <div> for:
              <a class="contact-card" href="https://wa.me/212XXXXXXXXX" rel="noopener">
-             keep the inner markup, put the readable number in .contact-val,
-             and delete the badge-ph span. Digits only in the link. -->
+             keep the inner markup, put the readable number in .contact-val and
+             drop the contact-card--pending class. Digits only in the link. -->
         <div class="contact-card contact-card--pending" aria-disabled="true">
-          <span class="contact-key">
-            WhatsApp
-            <span class="badge-ph">placeholder</span>
-          </span>
-          <span class="contact-val is-placeholder">+212 6XX XXX XXX</span>
-          <p class="contact-note">Placeholder. Use email until this number is live.</p>
+          <span class="contact-key">Reply time</span>
+          <span class="contact-val">Within one working day</span>
+          <p class="contact-note">No call needed. A fit gets a start date, a no gets a no.</p>
         </div>
       </div>
 
