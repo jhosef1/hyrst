@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!--
+  ===========================================================================
+  HYRST STUDIO - one-page site for a short-form video ad studio
+  Single file. No frameworks. No CDN. No webfonts. No analytics. No cookies.
+  The only network requests are ./ad1.jpg through ./ad3.mp4.
+  Opens by double-clicking from disk, and works uploaded anywhere.
+  ===========================================================================
+
+  WHAT TO REPLACE
+
+  There is exactly one placeholder left on this page. Search for "FILL".
+
+  1. WHATSAPP (the only FILL)
+     The contact card is a <div>, not a link, so it cannot send anyone to a
+     dead number. When the number is live, replace that whole <div> with an
+     <a class="contact-card" href="https://wa.me/DIGITS" rel="noopener">
+     using digits only in the link (212XXXXXXXX, no plus, no spaces), put the
+     readable number in .contact-val, and delete the badge-ph span.
+
+  The email address is real and already wired: yousselfelhizbusiness@gmail.com
+  Do not swap it for a domain address that does not exist yet. A dead address
+  on a live page loses the reply you just paid for with the outreach.
+
+  WHERE THE MEDIA GOES
+
+  Put these six files in the SAME folder as this index.html:
+
+      ad1.mp4   ad1.jpg
+      ad2.mp4   ad2.jpg
+      ad3.mp4   ad3.jpg
+
+  Keep the filenames exactly as written. The page points at ./ad1.mp4 and so on.
+  A missing file is handled: the slot shows a "Preview not uploaded" panel
+  instead of a broken player. That panel is a build aid, not a design. Do not
+  send this link until all six files are in the folder.
+
+  Sizes that keep the page fast:
+    video   H.264, 1080x1920, 30fps, 8-12 Mbps  ->  8-20 MB per ad
+    poster  one exported frame, resized to 720x1280, JPEG q80  ->  about 100 KB
+  If a host rejects a file, re-encode at CRF 26 or 6 Mbps.
+
+  THREE FREE WAYS TO HOST IT
+
+  1. CLOUDFLARE PAGES (free, no card, fast)
+     dash.cloudflare.com -> Workers and Pages -> Create -> Pages ->
+     Upload assets -> drag this folder.
+     Free plan, no bandwidth charge. Direct upload caps a single file at 25 MB.
+     Live at PROJECT.pages.dev in about 30 seconds.
+
+  2. NETLIFY DROP (free, no account needed to test)
+     app.netlify.com/drop -> drag the folder -> you get a live URL immediately.
+     Free account to keep it and rename the subdomain. Drop again to update.
+
+  3. GITHUB PAGES (free, permanent, public repo)
+     Create a public repo, upload index.html and the six media files to the
+     root, then Settings -> Pages -> Deploy from a branch -> main / (root).
+     Live at USERNAME.github.io/REPO/ in about a minute.
+     Limits: 1 GB repo, 100 MB per file.
+
+  If a video is too heavy for the host: put it on Google Drive (anyone with the
+  link can view) and replace that <video> block with a link. Never leave a dead
+  player on a page you are sending to buyers.
+
+  OTHER NOTES
+
+  - Relative paths only. No absolute URLs. The folder survives being moved.
+  - JavaScript is enhancement only. With JS off the page still reads, lays out
+    and links. The small script only reveals the fallback panel when a video
+    file is missing, and pauses one video when another starts.
+  - One accent colour: --accent. Change that single value to rebrand.
+  - Nothing here claims a client, a result, a logo or a statistic. The three
+    ads are labelled as spec work. Do not add borrowed proof.
+  - <meta name="robots" content="noindex"> keeps this as a private link while
+    the work is spec. Delete that line once the page carries paid work.
+  ===========================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrst Studio | UGC video ads for skincare brands</title>
+<meta name="description" content="Three UGC-style video ads for skincare brands. Scripted, voiced, captioned and edited. 72 hours from brief to files, $375 for the three.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hyrst Studio | UGC video ads for skincare brands">
+<meta property="og:description" content="Three UGC-style video ads. 72 hours. $375.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308080a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9a45b'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#08080a;
+    --paper:#101013;
+    --paper-2:#15151a;
+    --line:#26262c;
+    --line-soft:#1b1b20;
+    --text:#ecebe6;
+    --muted:#9a968d;
+    --dim:#7b776f;
+    --accent:#d9a45b;
+    --accent-soft:rgba(217,164,91,.14);
+    --radius:14px;
+    --max:1120px;
+    --gut:clamp(18px,5vw,40px);
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--ink);color:var(--text);
+    font-family:var(--sans);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  }
+  img,video{display:block;max-width:100%}
+  a{color:inherit}
+  ::selection{background:var(--accent);color:#0a0a0b}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+
+  .skip{
+    position:absolute;left:-9999px;top:0;z-index:100;
+    background:var(--accent);color:#0a0a0b;padding:10px 16px;border-radius:0 0 8px 0;
+    font-size:13px;font-weight:600;text-decoration:none;
+  }
+  .skip:focus{left:0}
+
+  .wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(8,8,10,.86);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .header-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+  .brand{
+    display:inline-flex;align-items:center;gap:9px;
+    text-decoration:none;font-size:11.5px;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--text);
+  }
+  .brand-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .nav{display:none;align-items:center;gap:26px}
+  .nav a{
+    font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--muted);text-decoration:none;transition:color .16s ease;
+  }
+  .nav a:hover{color:var(--text)}
+  /* the button sits inside .nav, so it needs a stronger colour rule */
+  .nav a.btn-primary{color:#120d06}
+  .nav a.btn-primary:hover{color:#120d06}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 21px;border-radius:999px;border:1px solid transparent;
+    font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1;
+    letter-spacing:.01em;text-decoration:none;cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#120d06}
+  .btn-primary:hover{background:#e8b573}
+  .btn-ghost{border-color:var(--line);color:var(--text);background:transparent}
+  .btn-ghost:hover{border-color:#3a3a42;background:var(--paper)}
+  .btn-sm{padding:9px 15px;font-size:12px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:clamp(48px,10vw,104px) 0 clamp(38px,6vw,68px)}
+  .hero::before{
+    content:"";position:absolute;left:50%;top:-38%;width:min(1100px,140%);height:80%;
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(217,164,91,.11),transparent 70%);
+  }
+  .hero > *{position:relative}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.19em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent);flex:none}
+  h1{
+    margin:0 0 22px;max-width:19ch;
+    font-size:clamp(2.25rem,7.4vw,4.35rem);
+    line-height:1.02;letter-spacing:-.035em;font-weight:600;
+  }
+  h1 .accent{color:var(--accent)}
+  .hero-sub{
+    margin:0 0 30px;max-width:54ch;
+    font-size:clamp(15px,2.1vw,17.5px);color:var(--muted);
+  }
+  .hero-sub strong{color:var(--text);font-weight:500}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:18px 0 0;
+    list-style:none;border-top:1px solid var(--line-soft);
+    font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--dim);
+  }
+
+  /* ---------- sections ---------- */
+  .section{padding:clamp(46px,8vw,88px) 0;border-top:1px solid var(--line-soft)}
+  .section-head{max-width:62ch;margin:0 0 clamp(26px,4vw,42px)}
+  .section-head .eyebrow{margin-bottom:16px}
+  h2{
+    margin:0 0 14px;font-size:clamp(1.6rem,4.1vw,2.45rem);
+    line-height:1.1;letter-spacing:-.028em;font-weight:600;
+  }
+  .lede{margin:0;font-size:15.5px;color:var(--muted)}
+  .lede strong{color:var(--text);font-weight:500}
+
+  /* ---------- work / video slots ---------- */
+  .grid-3{display:grid;grid-template-columns:1fr;gap:clamp(14px,2.6vw,22px)}
+  .slot{
+    display:flex;flex-direction:column;margin:0;overflow:hidden;
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .slot-media{position:relative;aspect-ratio:9/16;background:var(--paper-2)}
+  .slot-video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+  .slot-badge{
+    position:absolute;z-index:3;top:10px;left:10px;
+    padding:5px 9px;border-radius:999px;
+    background:rgba(8,8,10,.62);border:1px solid rgba(255,255,255,.14);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    font-family:var(--mono);font-size:9px;letter-spacing:.13em;
+    text-transform:uppercase;color:#e8e5df;pointer-events:none;
+  }
+  .slot-fallback{
+    position:absolute;inset:0;z-index:2;display:grid;place-content:center;
+    gap:10px;padding:26px;text-align:center;background:var(--paper-2);
+  }
+  .slot-fallback[hidden]{display:none}
+  .slot-fallback-tag{
+    font-family:var(--mono);font-size:9px;letter-spacing:.17em;
+    text-transform:uppercase;color:var(--accent);
+  }
+  .slot-fallback p{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .slot-fallback code{
+    display:inline-block;margin-top:2px;padding:2px 6px;border-radius:4px;
+    background:#1d1d23;font-family:var(--mono);font-size:11px;
+    color:#cfccc4;word-break:break-all;
+  }
+  figcaption{padding:16px 17px 19px;border-top:1px solid var(--line-soft)}
+  .slot-brand{
+    margin:0 0 7px;font-family:var(--mono);font-size:9px;
+    letter-spacing:.17em;text-transform:uppercase;color:var(--accent);
+  }
+  .slot-title{margin:0 0 5px;font-size:14.5px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+  .slot-desc{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+
+  .work-note{
+    display:grid;gap:10px;margin:clamp(26px,4vw,38px) 0 0;padding:18px 20px;
+    border:1px solid var(--line-soft);border-left:2px solid var(--accent);
+    border-radius:0 10px 10px 0;background:rgba(217,164,91,.035);
+    font-size:13px;line-height:1.6;color:var(--muted);
+  }
+  .work-note strong{color:var(--text);font-weight:600}
+  .work-note p{margin:0}
+
+  /* ---------- deliverables ---------- */
+  .deliver{display:grid;grid-template-columns:1fr;margin:6px 0 0;border-top:1px solid var(--line-soft)}
+  .deliver-item{padding:24px 0;border-bottom:1px solid var(--line-soft)}
+  .deliver-num{
+    margin:0 0 10px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.17em;color:var(--accent);
+  }
+  .deliver-item h3{margin:0 0 8px;font-size:16.5px;font-weight:600;letter-spacing:-.012em;line-height:1.3}
+  .deliver-item p{margin:0;font-size:14px;color:var(--muted)}
+
+  .spec{margin:clamp(28px,4vw,40px) 0 0;padding:0;border-top:1px solid var(--line-soft)}
+  .spec > div{display:grid;gap:3px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+  .spec dt{
+    margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--dim);
+  }
+  .spec dd{margin:0;font-size:13.5px;color:var(--text)}
+
+  /* ---------- price ---------- */
+  .prices{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  .price{
+    position:relative;padding:clamp(22px,3.4vw,32px);
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  }
+  .price.featured{
+    border-color:rgba(217,164,91,.34);
+    background:linear-gradient(180deg,rgba(217,164,91,.07),rgba(217,164,91,0) 58%),var(--paper);
+  }
+  .price-tag{
+    display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .price.featured .price-tag{color:var(--accent)}
+  .amount{display:flex;align-items:baseline;gap:9px;margin:12px 0 8px}
+  .amount b{font-size:clamp(2.4rem,6vw,3.1rem);font-weight:600;letter-spacing:-.045em;line-height:1}
+  .amount span{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--dim)}
+  .price-line{margin:0 0 20px;font-size:14px;color:var(--muted);max-width:34ch}
+  .price ul{
+    display:grid;gap:9px;margin:0 0 24px;padding:0;list-style:none;
+    font-size:13.5px;color:var(--muted);
+  }
+  .price li{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start}
+  .price li::before{
+    content:"";width:5px;height:5px;margin-top:8px;border-radius:50%;
+    background:var(--accent);opacity:.8;
+  }
+  .price .btn{width:100%}
+  .price-foot{
+    margin:clamp(20px,3vw,26px) 0 0;font-size:12.5px;line-height:1.65;color:var(--dim);
+  }
+
+  /* ---------- contact ---------- */
+  .contact-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 22px}
+  .contact-card{
+    display:block;padding:22px;text-decoration:none;
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .contact-card:hover{border-color:#3b3b44;background:var(--paper-2)}
+  .contact-card--pending{cursor:default}
+  .contact-card--pending:hover{border-color:var(--line);background:var(--paper)}
+  .contact-key{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;
+    text-transform:uppercase;color:var(--dim);
+  }
+  .contact-val{
+    display:inline-block;margin:10px 0 10px;
+    font-family:var(--mono);font-size:clamp(13.5px,2.4vw,15.5px);
+    color:var(--text);word-break:break-word;
+  }
+  .contact-val.is-placeholder{
+    color:#cdb795;border-bottom:1px dashed rgba(217,164,91,.45);padding-bottom:2px;
+  }
+  .contact-note{margin:0;font-size:12px;color:var(--dim);line-height:1.5}
+  .badge-ph{
+    display:inline-block;padding:3px 8px;border-radius:999px;
+    border:1px solid rgba(217,164,91,.34);
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);white-space:nowrap;
+  }
+  .brief{display:grid;gap:6px;margin:0;font-size:13px;color:var(--muted)}
+  .brief b{color:var(--text);font-weight:600}
+
+  /* ---------- honest ---------- */
+  .honest-grid{display:grid;grid-template-columns:1fr;gap:clamp(22px,4vw,44px)}
+  .honest-rows{display:grid;gap:0;border-top:1px solid var(--line-soft)}
+  .honest-row{
+    display:grid;gap:4px;padding:16px 0;border-bottom:1px solid var(--line-soft);
+  }
+  .honest-row dt{
+    margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);
+  }
+  .honest-row dd{margin:0;font-size:14px;color:var(--muted)}
+  .honest-row dd b{color:var(--text);font-weight:600}
+  .honest-close{
+    margin:24px 0 0;font-size:clamp(15px,2.3vw,17px);line-height:1.55;
+    letter-spacing:-.01em;color:var(--text);
+  }
+
+  /* ---------- footer ---------- */
+  .site-footer{border-top:1px solid var(--line-soft);padding:32px 0 44px}
+  .footer-in{display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--dim)}
+  .footer-in p{margin:0}
+  .footer-links{display:flex;flex-wrap:wrap;gap:16px}
+  .footer-links a{color:var(--muted);text-decoration:none}
+  .footer-links a:hover{color:var(--text)}
+
+  /* ---------- breakpoints ---------- */
+  @media (min-width:700px){
+    .deliver{grid-template-columns:1fr 1fr;column-gap:44px}
+    .spec > div{grid-template-columns:190px 1fr;gap:22px;align-items:baseline}
+    .contact-grid{grid-template-columns:1fr 1fr}
+    .footer-in{flex-direction:row;align-items:center;justify-content:space-between}
+  }
+  @media (min-width:780px){
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .nav{display:flex}
+  }
+  @media (min-width:860px){
+    .prices{grid-template-columns:1.12fr .88fr;gap:20px}
+    .honest-grid{grid-template-columns:.85fr 1.15fr}
+    .honest-row{grid-template-columns:150px 1fr;gap:24px;align-items:baseline}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="Hyrst Studio, home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      Hyrst Studio
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#deliverables">What you get</a>
+      <a href="#price">Price</a>
+      <a href="#contact">Contact</a>
+
+      <a class="btn btn-primary btn-sm" href="mailto:yousselfelhizbusiness@gmail.com?subject=Three-pack%20enquiry">Start a pack</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">UGC-style video ads · skincare and beauty</p>
+      <h1>Three UGC ads. Seventy-two hours. <span class="accent">$375.</span></h1>
+      <p class="hero-sub">Video ads that look like a customer filmed them, scripted and cut by one person for skincare brands that need <strong>three new angles by Thursday</strong>, not a four-week agency timeline.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">See the three ads</a>
+        <a class="btn btn-ghost" href="#price">What it costs</a>
+      </div>
+      <ul class="hero-meta">
+        <li>9:16 · 1080×1920</li>
+        <li>15–30 seconds</li>
+        <li>Captions burned in</li>
+        <li>No watermark</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">01 · Work</p>
+        <h2>Three ads, made before anyone paid me.</h2>
+        <p class="lede">Real products, real scripts, no brief and no permission. It is what you would get before you spend a dollar, so you can judge the work instead of a promise.</p>
+      </div>
+
+      <div class="grid-3">
+
+        <!-- slot 1 live: Bopo Women -->
+        <figure class="slot">
+          <div class="slot-media" data-slot>
+            <span class="slot-badge">Ad 01 - 0:26</span>
+            <video class="slot-video" controls preload="metadata" playsinline
+                   width="1080" height="1920" poster="./ad1.jpg"
+                   aria-label="Spec ad for Bopo Women Self-Love Body Oil, 26 seconds">
+              <source src="./ad1.mp4" type="video/mp4">
+              <p class="slot-desc">This browser cannot play the file. <a href="./ad1.mp4">Download it instead</a>.</p>
+            </video>
+            <div class="slot-fallback" hidden>
+              <span class="slot-fallback-tag">Preview not uploaded</span>
+              <p>Put <code>ad1.mp4</code> and <code>ad1.jpg</code> in this folder to make this slot play.</p>
+            </div>
+          </div>
+          <figcaption>
+            <p class="slot-brand">Bopo Women - Self-Love Body Oil</p>
+            <h3 class="slot-title">"This is the part of my day nobody knows about."</h3>
+            <p class="slot-desc">Body oil, A$37. Every competitor runs the same golden pour. This one sells the reason she reaches for the bottle at 10:47pm instead. 26 seconds.</p>
+          </figcaption>
+        </figure>
+
+        <!-- slot 2 live: Botanique Paris -->
+        <figure class="slot">
+          <div class="slot-media" data-slot>
+            <span class="slot-badge">Ad 02 - 0:24</span>
+            <video class="slot-video" controls preload="metadata" playsinline
+                   width="1080" height="1920" poster="./ad2.jpg"
+                   aria-label="Spec ad for Botanique Paris serum, 24 seconds">
+              <source src="./ad2.mp4" type="video/mp4">
+              <p class="slot-desc">This browser cannot play the file. <a href="./ad2.mp4">Download it instead</a>.</p>
+            </video>
+            <div class="slot-fallback" hidden>
+              <span class="slot-fallback-tag">Preview not uploaded</span>
+              <p>Put <code>ad2.mp4</code> and <code>ad2.jpg</code> in this folder to make this slot play.</p>
+            </div>
+          </div>
+          <figcaption>
+            <p class="slot-brand">Botanique Paris - Serum</p>
+            <h3 class="slot-title">“If your serum stings, that’s not a reaction.”</h3>
+            <p class="slot-desc">French pharmacy serum, sold on the sting instead of hidden from it. Glass, small batches, one formula. 24 seconds.</p>
+          </figcaption>
+        </figure>
+
+        <!-- slot 3 live: Pure Good -->
+        <figure class="slot">
+          <div class="slot-media" data-slot>
+            <span class="slot-badge">Ad 03 - 0:21</span>
+            <video class="slot-video" controls preload="metadata" playsinline
+                   width="1080" height="1920" poster="./ad3.jpg"
+                   aria-label="Spec ad for Pure Good Whipped Tallow, 21 seconds">
+              <source src="./ad3.mp4" type="video/mp4">
+              <p class="slot-desc">This browser cannot play the file. <a href="./ad3.mp4">Download it instead</a>.</p>
+            </video>
+            <div class="slot-fallback" hidden>
+              <span class="slot-fallback-tag">Preview not uploaded</span>
+              <p>Put <code>ad3.mp4</code> and <code>ad3.jpg</code> in this folder to make this slot play.</p>
+            </div>
+          </div>
+          <figcaption>
+            <p class="slot-brand">Pure Good - Whipped Tallow</p>
+            <h3 class="slot-title">“Nobody tells you it isn’t a moisturiser.”</h3>
+            <p class="slot-desc">Tallow balm, the sixty second dry-down. Sold as the opposite of a serum, which is the only honest thing to say about fat. 20 seconds.</p>
+          </figcaption>
+        </figure>
+
+      </div>
+
+      <div class="work-note">
+        <p><strong>Spec work, plainly labelled.</strong> VENN, Pure Good and Bopo Women have not hired me, briefed me or endorsed these. I picked three products worth buying, wrote three angles and made the ads. No client logos, no invented results, no borrowed proof.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="deliverables">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">02 · What you get</p>
+        <h2>Three finished files, not three drafts.</h2>
+        <p class="lede">One creative direction, three different openings, cut for vertical feed and ready to upload the day they land.</p>
+      </div>
+
+      <div class="deliver">
+        <div class="deliver-item">
+          <p class="deliver-num">01</p>
+          <h3>Three ads, one direction</h3>
+          <p>One hero angle for your product, executed three ways. Not three unrelated ideas you have to choose between: one bet, three variations, so a test actually tells you something.</p>
+        </div>
+        <div class="deliver-item">
+          <p class="deliver-num">02</p>
+          <h3>Three hooks, written for your product</h3>
+          <p>The first three seconds rebuilt as an accusation, a confession and a skeptic flip. The hook is the only part of the ad that decides whether the other twenty-seven seconds get watched.</p>
+        </div>
+        <div class="deliver-item">
+          <p class="deliver-num">03</p>
+          <h3>72 hours, brief to files</h3>
+          <p>Seventy-two hours from the moment the deposit and the brief are both in. Not from the call, not from a maybe. Early delivery is the plan, not the stretch goal.</p>
+        </div>
+        <div class="deliver-item">
+          <p class="deliver-num">04</p>
+          <h3>Captions burned in</h3>
+          <p>Captions are burned in, so the ad still works with the sound off. Every word is checked by hand against the audio, ingredient names, product names and prices included, and kept inside the safe zone on Reels and TikTok.</p>
+        </div>
+      </div>
+
+      <dl class="spec">
+        <div>
+          <dt>Format</dt>
+          <dd>MP4 · H.264 · 1080×1920 · 30fps · 12–16 Mbps</dd>
+        </div>
+        <div>
+          <dt>Length</dt>
+          <dd>15–30 seconds. One action, one product, one idea.</dd>
+        </div>
+        <div>
+          <dt>Audio</dt>
+          <dd>Voice at −6 to −3dB, music bed at −22dB. Music licensed for commercial use.</dd>
+        </div>
+        <div>
+          <dt>Delivered as</dt>
+          <dd>Named MP4 files in a Drive folder, plus the scripts as text.</dd>
+        </div>
+        <div>
+          <dt>Revisions</dt>
+          <dd>One round included: wrong word, wrong claim, wrong product shot, wrong caption.</dd>
+        </div>
+        <div>
+          <dt>Also included</dt>
+          <dd>One side-by-side still: your current ad beside mine, for internal approval.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="price">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">03 · Price</p>
+        <h2>Two prices. No retainer, no call required.</h2>
+        <p class="lede">Half up front, half on delivery. The deposit starts the clock; the balance releases the clean files.</p>
+      </div>
+
+      <div class="prices">
+        <div class="price featured">
+          <p class="price-tag">Three-pack · most ordered</p>
+          <div class="amount"><b>$375</b><span>USD</span></div>
+          <p class="price-line">Three ads, three hooks, one direction, delivered in 72 hours.</p>
+          <ul>
+            <li>Three finished 9:16 ads, 15–30 seconds</li>
+            <li>Three different opening hooks</li>
+            <li>Captions burned in, safe-zoned for Reels and TikTok</li>
+            <li>Scripts included as text</li>
+            <li>One round of revisions</li>
+            <li>72 hours from brief and deposit</li>
+          </ul>
+
+          <a class="btn btn-primary" href="mailto:yousselfelhizbusiness@gmail.com?subject=Three-pack%20enquiry">Start the three-pack</a>
+        </div>
+
+        <div class="price">
+          <p class="price-tag">Single ad</p>
+          <div class="amount"><b>$150</b><span>USD</span></div>
+          <p class="price-line">One ad, one hook, 48 hours. Test the work before you commit to three.</p>
+          <ul>
+            <li>One finished 9:16 ad, 15–30 seconds</li>
+            <li>One hook, one direction</li>
+            <li>Captions burned in</li>
+            <li>One round of revisions</li>
+            <li>48 hours from brief and deposit</li>
+          </ul>
+
+          <a class="btn btn-ghost" href="mailto:yousselfelhizbusiness@gmail.com?subject=Single%20ad%20enquiry">Start with one</a>
+        </div>
+      </div>
+
+      <p class="price-foot">Rush, 24 hours: +$50. Extra hook on footage you already have: +$40. Second revision round: $40. No subscription, no contract, no calls required: a written brief is enough.</p>
+    </div>
+  </section>
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">04 · Contact</p>
+        <h2>Send the product link and one sentence.</h2>
+        <p class="lede">That is the brief. I reply within one working day with a yes or a no, and if it is a yes, a start date.</p>
+      </div>
+
+      <div class="contact-grid">
+
+        <a class="contact-card" href="mailto:yousselfelhizbusiness@gmail.com?subject=Three-pack%20enquiry">
+          <span class="contact-key">
+            Email
+          </span>
+          <span class="contact-val">yousselfelhizbusiness@gmail.com</span>
+          <p class="contact-note">Best for briefs, files and anything with a deadline attached.</p>
+        </a>
+
+        <!-- FILL: WhatsApp number. Replace this whole <div> with:
+             <a class="contact-card" href="https://wa.me/212XXXXXXXXX" rel="noopener">
+             keep the inner markup, put the readable number in .contact-val,
+             and delete the badge-ph span. Digits only in the link. -->
+        <div class="contact-card contact-card--pending" aria-disabled="true">
+          <span class="contact-key">
+            WhatsApp
+            <span class="badge-ph">placeholder</span>
+          </span>
+          <span class="contact-val is-placeholder">+212 6XX XXX XXX</span>
+          <p class="contact-note">Placeholder. Use email until this number is live.</p>
+        </div>
+      </div>
+
+      <p class="brief">
+        <span><b>What to send:</b> product link, the one claim you want made, your market.</span>
+        <span><b>What you get back:</b> a yes or a no within one working day, and a start date.</span>
+        <span><b>Payment:</b> half up front, half on delivery. Payoneer, bank transfer, or PayPal under $500.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="wrap">
+      <div class="honest-grid">
+        <div class="section-head" style="margin-bottom:0">
+          <p class="eyebrow">05 · How it is made</p>
+          <h2>The part most sellers leave out.</h2>
+          <p class="lede">No agency, no studio, no five-person crew. One person, a script, and a set of tools. You should know which parts are which before you pay.</p>
+        </div>
+
+        <div>
+          <dl class="honest-rows">
+            <div class="honest-row">
+              <dt>The footage</dt>
+              <dd><b>Real product photography.</b> Your product, shot or sourced from your own images, never redrawn by a generator. Rooms and hands come from licensed footage where I have it, and a generated still where I do not.</dd>
+            </div>
+            <div class="honest-row">
+              <dt>The script</dt>
+              <dd>Written by <b>me</b>, by hand, per product. Nothing generated, nothing templated. If the angle is weak you will be able to tell from the first line.</dd>
+            </div>
+            <div class="honest-row">
+              <dt>The voice</dt>
+              <dd><b>Synthetic, and directed line by line.</b> A generated voice, not a human actor and not sold as one. Natural enough to pass on a phone.</dd>
+            </div>
+            <div class="honest-row">
+              <dt>The face</dt>
+              <dd><b>Generated where a face appears.</b> On some ads there is no face at all: hands, product and room only. That is a style choice, not a limitation.</dd>
+            </div>
+            <div class="honest-row">
+              <dt>The edit</dt>
+              <dd>Cut by <b>me</b>. Every caption typed and checked by hand against the audio. The machine does not decide the timing, the claims or the cut.</dd>
+            </div>
+            <div class="honest-row">
+              <dt>The claims</dt>
+              <dd>Only what your own site or your own brief says. <b>No invented studies, no before-and-afters, no “clinically proven” unless you send me the proof.</b></dd>
+            </div>
+          </dl>
+          <p class="honest-close">That is the trade: you are buying the script and the edit. The camera crew and the studio are the parts the tools replaced, and that is where the price comes from.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+
+    <p>Hyrst Studio. UGC video ads, built and edited by one person.</p>
+    <div class="footer-links">
+      <a href="#work">Work</a>
+      <a href="#price">Price</a>
+      <a href="#contact">Contact</a>
+
+      <a href="mailto:yousselfelhizbusiness@gmail.com">yousselfelhizbusiness@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Progressive enhancement only. With JS off, the page still reads and links.
+  // A missing media file reveals the panel that says which file to add.
+  (function () {
+    var slots = document.querySelectorAll('[data-slot]');
+    var videos = [];
+    for (var i = 0; i < slots.length; i++) {
+      (function (slot) {
+        var video = slot.querySelector('video');
+        var panel = slot.querySelector('.slot-fallback');
+        if (!video || !panel) return;
+        videos.push(video);
+        var show = function () { panel.hidden = false; };
+        video.addEventListener('error', show, true);
+        var source = video.querySelector('source');
+        if (source) source.addEventListener('error', show);
+        // A file that never loads leaves readyState at 0 after metadata preload.
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            if (video.readyState === 0) show();
+          }, 1200);
+        });
+      })(slots[i]);
+    }
+    // One player at a time.
+    for (var j = 0; j < videos.length; j++) {
+      (function (current) {
+        current.addEventListener('play', function () {
+          for (var k = 0; k < videos.length; k++) {
+            if (videos[k] !== current && !videos[k].paused) videos[k].pause();
+          }
+        });
+      })(videos[j]);
+    }
+  })();
+</script>
+</body>
+</html>
